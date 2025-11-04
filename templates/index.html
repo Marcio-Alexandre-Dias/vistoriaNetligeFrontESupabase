@@ -135,8 +135,47 @@
       });
     }
 
+  // 🔹 Carrega funcionários da tabela "funcionarios"
+    async function carregarFuncionarios() {
+    const lista = document.getElementById("listaFuncionarios");
+
+
+    try {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/profissionais?select=*`, {
+        headers: {
+          "apikey": SUPABASE_API_KEY,
+          "Authorization": `Bearer ${SUPABASE_API_KEY}`
+        }
+      });
+
+      if (!response.ok) throw new Error("Erro ao buscar funcionários");
+      const funcionarios = await response.json();
+
+      if (funcionarios.length === 0) {
+        lista.innerHTML = `<p class="text-gray-500 text-sm">Nenhum funcionário cadastrado.</p>`;
+        return;
+      }
+
+      lista.innerHTML = funcionarios.map(func => `
+        <label class="flex items-start justify-between border border-gray-200 bg-white rounded-xl p-3 hover:shadow-md transition cursor-pointer">
+          <div>
+            <input type="checkbox" name="responsaveis" value="${func.id}" class="mr-2 mt-1">
+            <span class="font-semibold text-gray-800">${func.nome}</span>
+            <p class="text-sm text-gray-500">${func.funcao || ""}</p>
+          </div>
+        </label>
+      `).join("");
+    } catch (err) {
+      lista.innerHTML = `<p class="text-red-500 text-sm">Erro ao carregar funcionários.</p>`;
+      console.error(err);
+    }
+  }
+
+     
+
     // inicializa listas
     carregarPlacas();
+    carregarFuncionarios();
     </script>
 
 </body>
