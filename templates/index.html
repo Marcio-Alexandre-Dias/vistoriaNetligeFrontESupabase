@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Serviço / Vistoria</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
+
 <body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
 
   <div class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-lg">
@@ -98,4 +100,44 @@
 
     <p id="mensagem" class="text-center text-sm mt-4"></p>
   </div>
+
+
+    <script>
+        const SUPABASE_URL = "https://nkqgetlubqewnxqyrhmw.supabase.co";
+        const SUPABASE_API_KEY = "sb_publishable_CtrQ2YxJHWByEOltZk1FKA_UNlpYnJc";
+
+        const placaSelect = document.getElementById("placaSelect");
+        const responsaveisSelect = document.getElementById("responsaveisSelect");
+        const form = document.getElementById("servicoForm");
+        const mensagem = document.getElementById("mensagem");
+
+     // 🔹 Carrega placas da tabela "veiculos"
+    async function carregarPlacas() {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/veiculos?select=placa,modelo,cor`, {
+        headers: {
+          apikey: SUPABASE_API_KEY,
+          Authorization: `Bearer ${SUPABASE_API_KEY}`
+        }
+      });
+
+      const data = await res.json();
+
+     // 🔹 Ordena as placas em ordem crescente (A-Z)
+      data.sort((a, b) => a.placa.localeCompare(b.placa));
+  
+     // 🔹 Preenche o <select> com placa + modelo + cor
+        const placaSelect = document.getElementById("placaSelect");
+        data.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.placa;
+        opt.textContent = `${v.placa} - ${v.modelo?.toUpperCase() ?? ''} - ${v.cor?.toUpperCase() ?? ''}`;
+        placaSelect.appendChild(opt);
+      });
+    }
+
+    // inicializa listas
+    carregarPlacas();
+    </script>
+
 </body>
+</html>
