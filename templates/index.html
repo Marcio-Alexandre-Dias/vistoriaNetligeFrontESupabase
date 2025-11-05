@@ -105,11 +105,11 @@
     <script>
         const SUPABASE_URL = "https://nkqgetlubqewnxqyrhmw.supabase.co";
         const SUPABASE_API_KEY = "sb_publishable_CtrQ2YxJHWByEOltZk1FKA_UNlpYnJc";
-
         const placaSelect = document.getElementById("placaSelect");
         const responsaveisSelect = document.getElementById("responsaveisSelect");
         const form = document.getElementById("servicoForm");
         const mensagem = document.getElementById("mensagem");
+        
 
      // 🔹 Carrega placas da tabela "veiculos"
     async function carregarPlacas() {
@@ -159,7 +159,7 @@
       lista.innerHTML = funcionarios.map(func => `
         <label class="flex items-start justify-between border border-gray-200 bg-white rounded-xl p-3 hover:shadow-md transition cursor-pointer">
           <div>
-            <input type="checkbox" name="responsaveis" value="${func.id}" class="mr-2 mt-1">
+            <input type="checkbox" name="responsavel" value="${func.nome}" class="mr-2 mt-1">
             <span class="font-semibold text-gray-800">${func.nome}</span>
             <p class="text-sm text-gray-500">${func.funcao || ""}</p>
           </div>
@@ -170,8 +170,72 @@
       console.error(err);
     }
   }
+ 
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const mensagem = document.getElementById("mensagem");
+  mensagem.textContent = "";
 
-     
+  const formData = new FormData(form);
+  const dados = Object.fromEntries(formData.entries());
+
+  // 🔹 Captura checkboxes marcados
+  const selecionados = Array.from(document.querySelectorAll('#listaFuncionarios input[name="responsavel"]:checked'))
+    .map(cb => cb.value);
+
+  // 🔹 Validação geral
+  if (!dados.placa || !dados.data || !dados.hora || !dados.tipo) {
+    mensagem.textContent = "⚠️ Preencha todos os campos obrigatórios.";
+    mensagem.className = "text-yellow-600 text-center mt-4";
+    return;
+  }
+
+  // 🔹 Validação específica: precisa ter pelo menos um responsável
+  if (selecionados.length === 0) {
+    mensagem.textContent = "⚠️ Selecione pelo menos um responsável antes de registrar.";
+    mensagem.className = "text-yellow-600 text-center mt-4";
+    return;
+  }
+
+  // 🔹 Ajusta formatos
+  if (dados.hora.length === 5) dados.hora += ":00"; // adiciona segundos
+  if (dados.data && !dados.data.includes("-")) {
+    const [dia, mes, ano] = dados.data.split("/");
+    dados.data = `${ano}-${mes}-${dia}`;
+  }
+
+  // 🔹 Monta objeto a enviar
+  const payload = {
+    placa: dados.placa,
+    data: dados.data,
+    hora: dados.hora,
+    tipo: dados.tipo,
+    responsavel: selecionados.join(", ")
+  };
+
+  // 🔹 Envia pro Supabase
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/servicos_vistoria`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: SUPABASE_API_KEY,
+      Authorization: `Bearer ${SUPABASE_API_KEY}`,
+      Prefer: "return=representation"
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (response.ok) {
+    mensagem.textContent = "✅ Registro salvo com sucesso!";
+    mensagem.className = "text-green-600 text-center mt-4";
+    form.reset();
+  } else {
+    const err = await response.text();
+    console.error(err);
+    mensagem.textContent = "❌ Erro ao registrar. Verifique o console.";
+    mensagem.className = "text-red-600 text-center mt-4";
+  }
+});
 
     // inicializa listas
     carregarPlacas();
