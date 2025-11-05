@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serviço / Vistoria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
+
+  <div class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-lg">
+    <h1 class="text-2xl font-bold text-[#5E2A3E] mb-6 text-center">Serviço / Vistoria</h1>
+
+    <form id="servicoForm" class="space-y-4">
+      
+      <!-- Placa -->
+      <div>
+        <label for=placaSelect class="block text-gray-700 font-semibold mb-1">Placa</label>
+        <select name="placa" id="placaSelect"
+                class="w-full border border-gray-300 rounded-xl p-2 focus:ring-2 focus:ring-[#3A3F9E]" required>
+          <option value="">Selecione a placa...</option>
+        </select>
+      </div>
+
+      <!-- Data e Hora -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for=data class="block text-gray-700 font-semibold mb-1">Data</label>
+          <input type="date" name="data" id= data required
+                 class="w-full border border-gray-300 rounded-xl p-2 focus:ring-2 focus:ring-[#3A3F9E]">
+        </div>
+<div>
+  <label for="hora" class="block text-gray-700 font-semibold mb-1">Hora</label>
+  <select name="hora" id=hora required
+          class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-[#3A3F9E] focus:outline-none transition-all">
+    <option value="">Selecione um horário</option>
+    <option value="08:00">08:00</option>
+    <option value="08:30">08:30</option>
+    <option value="09:00">09:00</option>
+    <option value="09:30">09:30</option>
+    <option value="10:00">10:00</option>
+    <option value="10:30">10:30</option>
+    <option value="11:00">11:00</option>
+    <option value="11:30">11:30</option>
+    <option value="13:00">13:00</option>
+    <option value="13:30">13:30</option>
+    <option value="14:00">14:00</option>
+    <option value="14:30">14:30</option>
+    <option value="15:00">15:00</option>
+    <option value="15:30">15:30</option>
+    <option value="16:00">16:00</option>
+    <option value="16:30">16:30</option>
+    <option value="17:00">17:00</option>
+    <option value="17:30">17:30</option>
+  </select>
+</div>
+
+      </div>
+
+
+<!-- Tipo -->
+<div>
+  <label class="block text-gray-700 font-semibold mb-2">Tipo - Envio ou Retorno</label>
+  
+<div class="flex flex-wrap gap-3 bg-gray-50 border border-gray-200 rounded-xl p-3">
+
+  <label class="flex items-center space-x-2 border border-gray-200 bg-white rounded-xl p-3 hover:shadow-md transition cursor-pointer">
+    <input type="radio" name="tipo" value="Encaminhamento(vistoria/serviço)" class="accent-blue-600 w-5 h-5">
+    <span class="text-gray-800 font-medium">Encaminhamento(vistoria/serviço)</span>
+  </label>
+
+  <label class="flex items-center space-x-2 border border-gray-200 bg-white rounded-xl p-3 hover:shadow-md transition cursor-pointer">
+    <input type="radio" name="tipo" value="Busca ou Devolucão" class="accent-blue-600 w-5 h-5">
+    <span class="text-gray-800 font-medium">Busca ou Devolução</span>
+  </label>
+
+</div>
+
+</div>
+
+
+<!-- Atribuição / Responsável -->
+<div>
+  <label class="block text-gray-700 font-semibold mb-2">Atribuir o Responsável</label>
+
+  <div id="listaFuncionarios"
+       class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-50 border border-gray-200 rounded-xl p-3">
+    <!-- Funcionários serão carregados via JavaScript -->
+  </div>
+</div>
+
+      <!-- Botão -->
+      <button type="submit"
+              class="w-full bg-[#E53935] text-white font-semibold py-2 rounded-xl hover:bg-[#D17A22] transition">
+        Registrar
+      </button>
+    </form>
+
+    <p id="mensagem" class="text-center text-sm mt-4"></p>
+
+
+          
+          <a href="index.html"
+             class="px-4 py-2 rounded-lg font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">
+            Início
+          </a>
+
+  </div>
+
+
+    <script>
+        const SUPABASE_URL = "https://nkqgetlubqewnxqyrhmw.supabase.co";
+        const SUPABASE_API_KEY = "sb_publishable_CtrQ2YxJHWByEOltZk1FKA_UNlpYnJc";
+        const placaSelect = document.getElementById("placaSelect");
+        const responsaveisSelect = document.getElementById("responsaveisSelect");
+        const form = document.getElementById("servicoForm");
+        const mensagem = document.getElementById("mensagem");
+        
+
+     // 🔹 Carrega placas da tabela "veiculos"
+    async function carregarPlacas() {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/veiculos?select=placa,modelo,cor`, {
+        headers: {
+          apikey: SUPABASE_API_KEY,
+          Authorization: `Bearer ${SUPABASE_API_KEY}`
+        }
+      });
+
+      const data = await res.json();
+
+     // 🔹 Ordena as placas em ordem crescente (A-Z)
+      data.sort((a, b) => a.placa.localeCompare(b.placa));
+  
+     // 🔹 Preenche o <select> com placa + modelo + cor
+        const placaSelect = document.getElementById("placaSelect");
+        data.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.placa;
+        opt.textContent = `${v.placa} - ${v.modelo?.toUpperCase() ?? ''} - ${v.cor?.toUpperCase() ?? ''}`;
+        placaSelect.appendChild(opt);
+      });
+    }
+
+  // 🔹 Carrega funcionários da tabela "funcionarios"
+    async function carregarFuncionarios() {
+    const lista = document.getElementById("listaFuncionarios");
+
+
+    try {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/profissionais?select=*`, {
+        headers: {
+          "apikey": SUPABASE_API_KEY,
+          "Authorization": `Bearer ${SUPABASE_API_KEY}`
+        }
+      });
+
+      if (!response.ok) throw new Error("Erro ao buscar funcionários");
+      const funcionarios = await response.json();
+
+      if (funcionarios.length === 0) {
+        lista.innerHTML = `<p class="text-gray-500 text-sm">Nenhum funcionário cadastrado.</p>`;
+        return;
+      }
+
+      lista.innerHTML = funcionarios.map(func => `
+        <label class="flex items-start justify-between border border-gray-200 bg-white rounded-xl p-3 hover:shadow-md transition cursor-pointer">
+          <div>
+            <input type="checkbox" name="responsavel" value="${func.nome}" class="mr-2 mt-1">
+            <span class="font-semibold text-gray-800">${func.nome}</span>
+            <p class="text-sm text-gray-500">${func.funcao || ""}</p>
+          </div>
+        </label>
+      `).join("");
+    } catch (err) {
+      lista.innerHTML = `<p class="text-red-500 text-sm">Erro ao carregar funcionários.</p>`;
+      console.error(err);
+    }
+  }
+ 
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const mensagem = document.getElementById("mensagem");
+  mensagem.textContent = "";
+
+  const formData = new FormData(form);
+  const dados = Object.fromEntries(formData.entries());
+
+  // 🔹 Captura checkboxes marcados
+  const selecionados = Array.from(document.querySelectorAll('#listaFuncionarios input[name="responsavel"]:checked'))
+    .map(cb => cb.value);
+
+  // 🔹 Validação geral
+  if (!dados.placa || !dados.data || !dados.hora || !dados.tipo) {
+    mensagem.textContent = "⚠️ Preencha todos os campos obrigatórios.";
+    mensagem.className = "text-yellow-600 text-center mt-4";
+    return;
+  }
+
+  // 🔹 Validação específica: precisa ter pelo menos um responsável
+  if (selecionados.length === 0) {
+    mensagem.textContent = "⚠️ Selecione pelo menos um responsável antes de registrar.";
+    mensagem.className = "text-yellow-600 text-center mt-4";
+    return;
+  }
+
+  // 🔹 Ajusta formatos
+  if (dados.hora.length === 5) dados.hora += ":00"; // adiciona segundos
+  if (dados.data && !dados.data.includes("-")) {
+    const [dia, mes, ano] = dados.data.split("/");
+    dados.data = `${ano}-${mes}-${dia}`;
+  }
+
+  // 🔹 Monta objeto a enviar
+  const payload = {
+    placa: dados.placa,
+    data: dados.data,
+    hora: dados.hora,
+    tipo: dados.tipo,
+    responsavel: selecionados.join(", ")
+  };
+
+  // 🔹 Envia pro Supabase
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/servicos_vistoria`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: SUPABASE_API_KEY,
+      Authorization: `Bearer ${SUPABASE_API_KEY}`,
+      Prefer: "return=representation"
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (response.ok) {
+    mensagem.textContent = "✅ Registro salvo com sucesso!";
+    mensagem.className = "text-green-600 text-center mt-4";
+    form.reset();
+  } else {
+    const err = await response.text();
+    console.error(err);
+    mensagem.textContent = "❌ Erro ao registrar. Verifique o console.";
+    mensagem.className = "text-red-600 text-center mt-4";
+  }
+});
+
+    // inicializa listas
+    carregarPlacas();
+    carregarFuncionarios();
+    </script>
+
+</body>
+</html>
