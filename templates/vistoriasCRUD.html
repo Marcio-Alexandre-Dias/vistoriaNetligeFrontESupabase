@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Vistorias - Menu de Vistoria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 flex flex-col items-center justify-center min-h-screen">
+
+  <h1 class="text-3xl font-extrabold mb-2 text-center text-gray-900">
+    Serviços de Vistoria
+  </h1>
+  <p class="text-gray-500 mb-10 text-center">
+    Escolha uma das opções abaixo para continuar
+  </p>
+
+  <div class="flex flex-col sm:flex-row gap-8">
+
+    <!-- Card 1 - Consultar -->
+    <div
+      onclick="window.location.href='consultaVistorias.html'"
+      class="bg-[#0E2A3E] text-white rounded-2xl shadow-lg hover:shadow-xl hover:scale-105 transition-transform cursor-pointer w-72 h-48 flex flex-col items-center justify-center"
+    >
+      <div class="bg-white/20 rounded-full p-4 mb-3">
+      <!--<div class="bg-red-100 group-hover:bg-red-700 text-red-600 group-hover:text-white p-4 rounded-full mb-4">-->
+
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+        </svg>
+      </div>
+      <h2 class="text-xl font-semibold mb-1">Consultar</h2>
+      <p class="text-sm text-white/80 text-center px-6">
+        Visualize e gerencie vistorias já registradas no sistema.
+      </p>
+    </div>
+
+    <!-- Card 2 - Nova Vistoria -->
+    <div
+      onclick="window.location.href='vistorias.html'"
+      class="bg-white rounded-2xl shadow-lg hover:shadow-xl hover:scale-105 transition-transform cursor-pointer w-72 h-48 flex flex-col items-center justify-center"
+    >
+      <div class="bg-[#5E2A3E]/10 rounded-full p-4 mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-[#5E2A3E]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+      </div>
+      <h2 class="text-xl font-semibold mb-1 text-[#5E2A3E]">Nova Vistoria</h2>
+      <p class="text-sm text-gray-600 text-center px-6">
+        Registre um novo serviço de vistoria com facilidade.
+      </p>
+    </div>
+          
+  </div>
+  </br>
+          <a href="index.html"
+             class="px-4 py-2 rounded-lg font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">
+            Início
+          </a>
+  <footer class="mt-16 text-sm text-gray-400 text-center">
+    © 2025 - Sistema de Vistorias. Todos os direitos reservados. Modelo para uso acadêmico e demonstrativo.
+  </footer>
+
+</body>
+</html>

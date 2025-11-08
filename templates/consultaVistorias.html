@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta de Vistorias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
+
+  <div class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-5xl">
+    <h1 class="text-2xl font-bold text-[#5E2A3E] mb-6 text-center">Vistorias Agendadas</h1>
+
+    <div id="listaVistorias" class="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
+      <table class="min-w-full border-collapse bg-white text-sm">
+        <thead class="bg-[#5E2A3E] text-white">
+          <tr>
+            <th class="py-3 px-4 text-left">Data</th>
+            <th class="py-3 px-4 text-left">Hora</th>
+            <th class="py-3 px-4 text-left">Placa</th>
+            <th class="py-3 px-4 text-left">Modelo</th>
+            <th class="py-3 px-4 text-left">Cor</th>
+            <th class="py-3 px-4 text-left">Tipo</th>
+            <th class="py-3 px-4 text-center">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaVistorias" class="divide-y divide-gray-200">
+          <tr>
+            <td colspan="7" class="text-center py-6 text-gray-500">Carregando vistorias...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p id="mensagem" class="text-center text-sm mt-4"></p>
+
+    <div class="text-center mt-6">
+      <a href="index.html"
+         class="inline-block px-4 py-2 rounded-lg font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">
+        Início
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://nkqgetlubqewnxqyrhmw.supabase.co";
+    const SUPABASE_API_KEY = "sb_publishable_CtrQ2YxJHWByEOltZk1FKA_UNlpYnJc";
+    const tabela = document.getElementById("tabelaVistorias");
+    const mensagem = document.getElementById("mensagem");
+
+    // 🔹 Carrega vistorias não concluídas
+    async function carregarVistorias() {
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/servicos_vistoria?select=placa,data,hora,tipo,responsavel&tipo=neq.Concluído&order=data.asc`,
+          {
+            headers: {
+              apikey: SUPABASE_API_KEY,
+              Authorization: `Bearer ${SUPABASE_API_KEY}`,
+            },
+          }
+        );
+
+        if (!res.ok) throw new Error("Erro ao buscar vistorias");
+        const vistorias = await res.json();
+
+        if (vistorias.length === 0) {
+          tabela.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-gray-500">Nenhuma vistoria pendente.</td></tr>`;
+          return;
+        }
+
+        // 🔹 Busca dados complementares (modelo e cor)
+        const resVeiculos = await fetch(
+          `${SUPABASE_URL}/rest/v1/veiculos?select=placa,modelo,cor`,
+          {
+            headers: {
+              apikey: SUPABASE_API_KEY,
+              Authorization: `Bearer ${SUPABASE_API_KEY}`,
+            },
+          }
+        );
+        const veiculos = await resVeiculos.json();
+
+        // 🔹 Renderiza tabela
+        tabela.innerHTML = vistorias
+          .map((v) => {
+            const veic = veiculos.find((x) => x.placa === v.placa) || {};
+            //const dataFmt = new Date(v.data).toLocaleDateString("pt-BR"); RETIRADO POIS RETORNAVA 1 DIA ANTES
+            const horaFmt = v.hora?.substring(0, 5);
+	    const dataFmt = new Date(v.data + 'T00:00:00').toLocaleDateString('pt-BR', {
+  timeZone: 'America/Sao_Paulo' // TROCADO PARA APARECER DATA CORRETA
+});
+
+            return `
+              <tr class="hover:bg-gray-50 transition">
+                <td class="py-3 px-4">${dataFmt}</td>
+                <td class="py-3 px-4">${horaFmt}</td>
+                <td class="py-3 px-4 font-semibold text-gray-800">${v.placa}</td>
+                <td class="py-3 px-4">${veic.modelo || "-"}</td>
+                <td class="py-3 px-4">${veic.cor || "-"}</td>
+                <td class="py-3 px-4">${v.tipo}</td>
+                <td class="py-3 px-4 text-center">
+                  <button onclick="marcarConcluido('${v.placa}', '${v.data}', '${v.hora}')"
+                          class="bg-[#E53935] text-white px-3 py-1 rounded-lg hover:bg-[#D17A22] transition">
+                    Concluir
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      } catch (erro) {
+        console.error(erro);
+        tabela.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-red-500">Erro ao carregar vistorias.</td></tr>`;
+      }
+    }
+
+
+
+
+
+
+    // 🔹 Atualiza status para "Concluído" VERSÃO FUNCIONANDO: APENAS NÃO APRESENTA BOTÃO DE MENEIRA MELHOR, O RESTO FUNCIONA CORRETO
+    async function marcarConcluido(placa, data, hora) {
+      if (!confirm(`Marcar vistoria de ${placa} (${new Date(data).toLocaleDateString("pt-BR")} - ${hora.substring(0,5)}) como concluída?`)) return;
+
+      const payload = { tipo: "Concluído" };
+
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/servicos_vistoria?placa=eq.${placa}&data=eq.${data}&hora=eq.${hora}`,
+          {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: SUPABASE_API_KEY,
+              Authorization: `Bearer ${SUPABASE_API_KEY}`,
+            },
+            body: JSON.stringify(payload),
+          }
+        );
+
+       if (!res.ok) throw new Error("Erro ao atualizar status");
+
+mensagem.textContent = "✅ Status atualizado para Concluído.";
+mensagem.className = "text-green-600 text-center mt-4";
+carregarVistorias();
+
+// apaga mensagem depois de 3 segundos
+setTimeout(() => (mensagem.innerHTML = ""), 3000);
+
+} catch (erro) {
+  console.error(erro);
+  mensagem.textContent = "❌ Falha ao atualizar vistoria.";
+  mensagem.className = "text-red-600 text-center mt-4";
+
+  // apaga mensagem depois de 3 segundos
+  setTimeout(() => (mensagem.innerHTML = ""), 3000);
+}
+
+   }
+
+
+
+
+
+
+
+
+
+
+
+    carregarVistorias();
+  </script>
+
+</body>
+</html>
